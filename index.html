@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zeka Keşif Laboratuvarı | Alt Alanlar ve Günlük Hayat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Nunito"', 'sans-serif'],
+                    },
+                    animation: {
+                        'float-slow': 'floatSlow 12s ease-in-out infinite',
+                        'float-reverse': 'floatReverse 15s ease-in-out infinite',
+                        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+                        'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+                        'pop-in': 'popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(25px, -30px) scale(1.06)' },
+                        },
+                        floatReverse: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) rotate(0deg)' },
+                            '50%': { transform: 'translate(-30px, 20px) rotate(8deg)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '0.85' },
+                            '50%': { opacity: '1' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Özel Cam Efekti ve 3D Derinlik Stilleri */
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f5f3ff 35%, #ecfeff 70%, #fdf2f8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 
+                0 12px 32px -8px rgba(79, 70, 229, 0.08),
+                0 4px 12px -2px rgba(15, 23, 42, 0.04),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .glass-card-3d {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 
+                0 20px 40px -12px rgba(79, 70, 229, 0.14),
+                0 8px 16px -6px rgba(15, 23, 42, 0.06),
+                inset 0 2px 2px rgba(255, 255, 255, 1);
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .glass-card-3d:hover:not(.solved-card) {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 24px 48px -12px rgba(79, 70, 229, 0.2),
+                0 10px 20px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        .selected-scenario {
+            border-color: #6366f1 !important;
+            box-shadow: 
+                0 0 0 4px rgba(99, 102, 241, 0.22),
+                0 22px 44px -10px rgba(99, 102, 241, 0.25) !important;
+            transform: translateY(-3px) scale(1.01);
+        }
+
+        .station-card {
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.06);
+            transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .station-card:hover {
+            background: rgba(255, 255, 255, 0.92);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.14);
+        }
+
+        .station-card.drag-over {
+            transform: scale(1.04) translateY(-4px);
+            background: rgba(255, 255, 255, 0.98);
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25), 0 16px 32px -8px rgba(99, 102, 241, 0.22);
+        }
+
+        .station-card.matched-station {
+            border-width: 2.5px;
+            background: rgba(255, 255, 255, 0.96);
+            transform: scale(1.02);
+        }
+
+        /* Dokunmatik Sürükleme Hayalet Kartı */
+        #touch-drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.92;
+            transform: translate(-50%, -50%) scale(0.95) rotate(2deg);
+            box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.35);
+            transition: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Arka Plan Süzülen Geometrik Işık Halkaları ve Parçacıklar -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-300/25 blur-3xl animate-float-slow"></div>
+        <div class="absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-cyan-300/25 blur-3xl animate-float-reverse"></div>
+        <div class="absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-fuchsia-300/20 blur-3xl animate-float-slow"></div>
+        
+        <!-- İnce Geometrik Halkalar -->
+        <svg class="absolute top-16 right-1/4 w-64 h-64 text-indigo-400/15 animate-float-reverse" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="85" stroke="currentColor" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle cx="100" cy="100" r="55" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <svg class="absolute bottom-20 left-12 w-56 h-56 text-teal-400/15 animate-float-slow" viewBox="0 0 200 200" fill="none">
+            <polygon points="100,15 185,150 15,150" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="100" cy="105" r="35" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </svg>
+    </div>
+
+    <!-- Dokunmatik Sürükleme için Yüzen Kart Kopyası -->
+    <div id="touch-drag-ghost" class="hidden glass-card-3d rounded-2xl p-4 w-72 border-indigo-400">
+        <div class="flex items-center gap-3">
+            <div id="ghost-icon" class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"></div>
+            <p id="ghost-text" class="text-sm font-bold text-slate-800 line-clamp-2"></p>
+        </div>
+    </div>
+
+    <!-- Ana Konteyner -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col justify-between">
+        
+        <!-- Üst Laboratuvar Başlığı ve Ses Kontrolü -->
+        <header class="glass-panel rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+                    <!-- Laboratuvar Çekirdek SVG İkonu -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                        <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-tight tracking-tight">
+                        Yapay Zeka Keşif Laboratuvarı
+                    </h1>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Alt Alanlar & Günlük Hayat Uygulamaları</p>
+                </div>
+            </div>
+
+            <!-- Sağ Üst Kontroller: Skor ve Ses Aç/Kapat -->
+            <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+                <div id="header-score-badge" class="hidden items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/80 text-amber-800 font-bold text-sm shadow-sm">
+                    <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                    <span>Skor: <strong id="score-value" class="font-extrabold">0</strong></span>
+                </div>
+
+                <button id="sound-toggle-btn" type="button" aria-label="Sesi Aç veya Kapat"
+                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                    <span id="sound-icon-on" class="flex items-center gap-1.5 text-indigo-600">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.15"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                        <span class="hidden sm:inline">Ses Açık</span>
+                    </span>
+                    <span id="sound-icon-off" class="hidden items-center gap-1.5 text-slate-400">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <line x1="23" y1="9" x2="17" y2="15"/>
+                            <line x1="17" y1="9" x2="23" y2="15"/>
+                        </svg>
+                        <span class="hidden sm:inline">Ses Kapalı</span>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 1. KARŞILAMA EKRANI -->
+        <main id="welcome-screen" class="flex-1 flex items-center justify-center my-auto py-4">
+            <div class="glass-card-3d rounded-[2rem] p-6 sm:p-10 max-w-3xl w-full text-center animate-pop-in">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm mb-5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+                    5–8. Sınıf Bilişim ve Yapay Zeka Atölyesi
+                </div>
+
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-800 mb-4 leading-tight">
+                    Günlük Hayattaki <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600">Yapay Zeka İzlerini</span> Keşfetmeye Hazır mısın?
+                </h2>
+
+                <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed font-medium">
+                    Telefon kameralarından akıllı süpürgelere kadar her teknolojinin arkasında farklı bir yapay zeka alanı çalışır. Karşına çıkan <strong>10 günlük hayat senaryosunu</strong> incele ve doğru yapay zeka istasyonuyla eşleştir!
+                </p>
+
+                <!-- 5 Alt Alan Mini Önizleme Şeridi -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 mb-8 text-left">
+                    <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex flex-col items-center text-center gap-1.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center" id="preview-icon-ml"></div>
+                        <span class="text-xs font-extrabold text-slate-700 leading-tight">Makine Öğrenmesi</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 flex flex-col items-center text-center gap-1.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center" id="preview-icon-nlp"></div>
+                        <span class="text-xs font-extrabold text-slate-700 leading-tight">Doğal Dil İşleme</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex flex-col items-center text-center gap-1.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center" id="preview-icon-cv"></div>
+                        <span class="text-xs font-extrabold text-slate-700 leading-tight">Bilgisayarlı Görü</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 flex flex-col items-center text-center gap-1.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center" id="preview-icon-rob"></div>
+                        <span class="text-xs font-extrabold text-slate-700 leading-tight">Robotik Sistemler</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-fuchsia-50/70 border border-fuchsia-100 flex flex-col items-center text-center gap-1.5">
+                        <div class="w-9 h-9 rounded-xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center" id="preview-icon-gen"></div>
+                        <span class="text-xs font-extrabold text-slate-700 leading-tight">Üretken Yapay Zeka</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" type="button"
+                    class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-display font-extrabold text-lg sm:text-xl shadow-xl shadow-indigo-500/30 transition-all duration-200 hover:-translate-y-1 active:scale-95 cursor-pointer">
+                    <span>Keşfe Başla</span>
+                    <svg class="w-6 h-6 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </main>
+
+        <!-- 2. AKTİF LABORATUVAR OYUN ALANI -->
+        <main id="game-screen" class="hidden flex-1 flex flex-col gap-4 sm:gap-5">
+            
+            <!-- Üst Segmentli İlerleme Çubuğu -->
+            <section class="glass-panel rounded-2xl px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" aria-label="İlerleme Durumu">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-100">
+                        Senaryo <span id="progress-text">1 / 10</span>
+                    </span>
+                    <span id="interaction-guide" class="text-xs sm:text-sm font-semibold text-slate-500">
+                        Kartı sürükle veya aşağıdaki istasyona dokun
+                    </span>
+                </div>
+                <!-- 10 Segmentli İlerleme Çubuğu -->
+                <div id="segmented-progress" class="grid grid-cols-10 gap-1.5 w-full sm:w-64 md:w-80 h-2.5">
+                    <!-- JS ile 10 segment oluşturulacak -->
+                </div>
+            </section>
+
+            <!-- Merkez Senaryo Kartı ve Dönüt Alanı (Bento Üst Katman) -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                
+                <!-- Aktif Senaryo Kartı (Sol / Merkez) -->
+                <div class="lg:col-span-7 flex flex-col">
+                    <div id="scenario-card" draggable="true" tabindex="0" role="button" aria-label="Aktif Günlük Hayat Senaryosu Kartı"
+                        class="glass-card-3d selected-scenario rounded-3xl p-5 sm:p-7 flex-1 flex flex-col justify-between cursor-grab active:cursor-grabbing relative overflow-hidden">
+                        
+                        <!-- Kart Üst Etiket & Tutamaç -->
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span id="scenario-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                Günlük Hayat Örneği
+                            </span>
+                            <div class="flex items-center gap-1.5 text-slate-400 text-xs font-bold" title="Sürüklenebilir Kart">
+                                <span class="hidden sm:inline">Sürükle veya Seç</span>
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="6" r="1.5" fill="currentColor"/>
+                                    <circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/>
+                                    <circle cx="9" cy="18" r="1.5" fill="currentColor"/><circle cx="15" cy="18" r="1.5" fill="currentColor"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Senaryo İçeriği (Özel Inline SVG İkon + Büyük Başlık) -->
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5 my-auto py-2">
+                            <div id="scenario-icon-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-100/80 text-indigo-600 flex items-center justify-center shrink-0 shadow-inner">
+                                <!-- Senaryo SVG İkonu buraya gelir -->
+                            </div>
+                            <div class="flex-1">
+                                <h2 id="scenario-title" class="font-display font-extrabold text-xl sm:text-2xl md:text-[26px] text-slate-800 leading-snug mb-2">
+                                    Senaryo metni yükleniyor...
+                                </h2>
+                                <p id="scenario-subtext" class="text-sm sm:text-base text-slate-500 font-medium">
+                                    Bu teknoloji hangi yapay zeka alt alanının bir uygulamasıdır?
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Kart Alt Durum Şeridi -->
+                        <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs font-bold">
+                            <span id="card-selection-indicator" class="text-indigo-600 flex items-center gap-1.5">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                Kart seçili — Aşağıdan uygun istasyona dokunabilirsin
+                            </span>
+                            <span id="attempt-indicator" class="text-slate-400"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pedagojik Dönüt ve İpucu Paneli (Sağ Bento Kutusu) -->
+                <div class="lg:col-span-5 flex flex-col">
+                    <div id="feedback-panel" class="glass-panel rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-center border-2 border-white/90 transition-all duration-300">
+                        
+                        <!-- Varsayılan Rehber Görünümü -->
+                        <div id="feedback-default" class="text-center sm:text-left space-y-2.5">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-violet-100/80 text-violet-700 font-extrabold text-xs">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                                </svg>
+                                Laboratuvar Asistanı
+                            </div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-800">Nasıl Eşleştirirsin?</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                                Soldaki senaryo kartını sürükleyip aşağıdaki <strong>5 yapay zeka istasyonundan</strong> birine bırakabilir ya da doğrudan ilgili istasyona dokunabilirsin. Kararsız kalırsan <strong>İpucu Al</strong> butonunu kullan!
+                            </p>
+                        </div>
+
+                        <!-- İpucu Görünümü -->
+                        <div id="feedback-hint" class="hidden animate-slide-up space-y-2.5">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs">
+                                <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                                    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+                                </svg>
+                                Mikro İpucu
+                            </div>
+                            <h3 class="font-display font-extrabold text-lg text-amber-950">Odaklanman Gereken Nokta:</h3>
+                            <p id="hint-text" class="text-sm sm:text-base text-amber-900 font-semibold leading-relaxed bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200/80"></p>
+                        </div>
+
+                        <!-- Yanlış Eşleşme Uyarı Görünümü -->
+                        <div id="feedback-wrong" class="hidden animate-slide-up space-y-2.5">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-100 text-rose-700 font-extrabold text-xs">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                    <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                                Tekrar Düşünelim
+                            </div>
+                            <h3 id="wrong-title" class="font-display font-extrabold text-lg text-rose-800">Bu istasyon tam uymadı!</h3>
+                            <p id="wrong-text" class="text-sm text-rose-700 font-semibold leading-relaxed bg-rose-50/90 p-3.5 rounded-2xl border border-rose-200/80"></p>
+                        </div>
+
+                        <!-- Doğru Eşleşme ("Neden Bu Alan?") Bilgi Kartı -->
+                        <div id="feedback-correct" class="hidden animate-pop-in space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs">
+                                    <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    Harika Eşleşme!
+                                </span>
+                                <span id="matched-domain-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white text-slate-700 shadow-sm"></span>
+                            </div>
+                            <h3 class="font-display font-extrabold text-lg text-emerald-950">Neden Bu Alan?</h3>
+                            <p id="explanation-text" class="text-sm sm:text-[15px] text-emerald-950 font-semibold leading-relaxed bg-emerald-50/95 p-3.5 rounded-2xl border border-emerald-200"></p>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5 Yapay Zeka Alt Alan İstasyonu (Bento Grid Alt Katman) -->
+            <section aria-label="Yapay Zeka Alt Alan İstasyonları">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5" id="stations-grid">
+                    <!-- JS ile 5 istasyon kartı oluşturulacak -->
+                </div>
+            </section>
+
+            <!-- Alt İlerleme ve Yardım Butonları -->
+            <footer class="glass-panel rounded-3xl p-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+                <button id="prev-btn" type="button"
+                    class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-white/90 hover:bg-white disabled:opacity-40 disabled:pointer-events-none border border-slate-200 text-slate-700 font-extrabold text-sm sm:text-base shadow-sm transition active:scale-95 cursor-pointer">
+                    <span>← Önceki Soru</span>
+                </button>
+
+                <button id="hint-btn" type="button"
+                    class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:pointer-events-none border border-amber-200 text-amber-800 font-extrabold text-sm sm:text-base shadow-sm transition active:scale-95 cursor-pointer">
+                    <svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+                    </svg>
+                    <span>İpucu Al</span>
+                </button>
+
+                <button id="next-btn" type="button" disabled
+                    class="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:pointer-events-none text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-95 cursor-pointer ml-auto sm:ml-0">
+                    <span id="next-btn-label">Sonraki Senaryo →</span>
+                </button>
+            </footer>
+
+        </main>
+
+        <!-- 3. FİNAL ÖZET EKRANI -->
+        <main id="summary-screen" class="hidden flex-1 flex items-center justify-center py-4">
+            <div class="glass-card-3d rounded-[2rem] p-6 sm:p-10 max-w-3xl w-full animate-pop-in">
+                <div class="text-center mb-7">
+                    <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center shadow-xl shadow-emerald-500/25">
+                        <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                            <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                        </svg>
+                    </div>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-800 mb-2">
+                        Laboratuvar Görevi Tamamlandı!
+                    </h2>
+                    <p id="summary-subtitle" class="text-slate-600 text-base sm:text-lg font-medium">
+                        Yapay zekanın alt alanlarını günlük hayat örnekleriyle başarıyla eşleştirdin.
+                    </p>
+                </div>
+
+                <!-- Başarı Metrikleri Bento Kartları -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
+                    <div class="p-4 rounded-2xl bg-indigo-50/85 border border-indigo-100 text-center">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 block mb-1">Başarı Oranı</span>
+                        <span id="final-accuracy" class="font-display font-extrabold text-3xl sm:text-4xl text-indigo-700">%100</span>
+                        <span class="text-xs font-semibold text-slate-500 block mt-1">İlk denemede doğru</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50/85 border border-amber-100 text-center">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 block mb-1">Toplam Skor</span>
+                        <span id="final-score" class="font-display font-extrabold text-3xl sm:text-4xl text-amber-700">100</span>
+                        <span class="text-xs font-semibold text-slate-500 block mt-1">Laboratuvar puanı</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/85 border border-emerald-100 text-center">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 block mb-1">Tamamlanan</span>
+                        <span class="font-display font-extrabold text-3xl sm:text-4xl text-emerald-700">10 / 10</span>
+                        <span class="text-xs font-semibold text-slate-500 block mt-1">Günlük hayat kartı</span>
+                    </div>
+                </div>
+
+                <!-- Alt Alan Bazlı Performans Analizi -->
+                <div class="bg-white/75 rounded-2xl p-4 sm:p-5 border border-slate-200/80 mb-7">
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Alt Alan Uzmanlık Dağılımın
+                    </h3>
+                    <div id="domain-breakdown" class="space-y-2.5">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="restart-btn" type="button"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-display font-extrabold text-lg shadow-xl shadow-indigo-500/30 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span>Yeni Senaryolarla Tekrar Oyna</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. WEB AUDIO API SENTEZLEYİCİ (HARİCİ SES DOSYASI OLMADAN TEMİZ EFEKTLER)
+         * ============================================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled) {
+                    this.init();
+                    this.playClick();
+                }
+                return this.enabled;
+            }
+
+            // Kart seçme / dokunma sesi (hafif kristal tık)
+            playClick() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(920, now + 0.045);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.055);
+            }
+
+            // Doğru eşleşme sesi (neşeli, yükselen iki notalı kristal akor)
+            playSuccess() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const startTime = now + idx * 0.065;
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(0.16, startTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.36);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.38);
+                });
+            }
+
+            // Yanlış eşleşme sesi (yumuşak, düşük frekanslı uyarı tonu)
+            playError() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(210, now);
+                osc.frequency.linearRampToValueAtTime(155, now + 0.22);
+
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            // İpucu açma sesi (yumuşak parıltı)
+            playHint() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const t = now + idx * 0.08;
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.11, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.26);
+                });
+            }
+
+            // Bölüm tamamlama fanfarı
+            playFanfare() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const melody = [
+                    { f: 523.25, t: 0.00, d: 0.14 },
+                    { f: 659.25, t: 0.12, d: 0.14 },
+                    { f: 783.99, t: 0.24, d: 0.16 },
+                    { f: 1046.50, t: 0.40, d: 0.45 }
+                ];
+
+                melody.forEach(note => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const start = now + note.t;
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.f, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + note.d);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + note.d + 0.02);
+                });
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * ============================================================================
+         * 2. PEDAGOJİK VERİ HAVUZU (5 ALT ALAN + 15 SENARYO + ÖZEL INLINE SVG İKONLAR)
+         * ============================================================================
+         */
+        const AI_DOMAINS = [
+            {
+                id: 'ml',
+                name: 'Makine Öğrenmesi',
+                engName: 'Machine Learning',
+                shortDesc: 'Verilerden örüntü öğrenir',
+                colorTheme: {
+                    bg: 'bg-indigo-50/80',
+                    border: 'border-indigo-300',
+                    iconBg: 'bg-indigo-100',
+                    iconText: 'text-indigo-600',
+                    badge: 'bg-indigo-100 text-indigo-800',
+                    ring: 'ring-indigo-400',
+                    bar: 'bg-indigo-600'
+                },
+                // İkon: Beyin ve Veri Düğümleri
+                iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54Z"/>
+                    <circle cx="17" cy="6" r="2" fill="currentColor" fill-opacity="0.2"/>
+                    <circle cx="19" cy="12" r="2" fill="currentColor" fill-opacity="0.2"/>
+                    <circle cx="17" cy="18" r="2" fill="currentColor" fill-opacity="0.2"/>
+                    <path d="M12 7h3.2M12 12h5M12 17h3.2"/>
+                </svg>`
+            },
+            {
+                id: 'nlp',
+                name: 'Doğal Dil İşleme',
+                engName: 'NLP',
+                shortDesc: 'İnsan dilini anlar ve işler',
+                colorTheme: {
+                    bg: 'bg-sky-50/80',
+                    border: 'border-sky-300',
+                    iconBg: 'bg-sky-100',
+                    iconText: 'text-sky-600',
+                    badge: 'bg-sky-100 text-sky-800',
+                    ring: 'ring-sky-400',
+                    bar: 'bg-sky-600'
+                },
+                // İkon: Konuşma Balonu ve Ses Dalgası
+                iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    <line x1="9" y1="10" x2="9" y2="14"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="15" y1="10" x2="15" y2="14"/>
+                </svg>`
+            },
+            {
+                id: 'cv',
+                name: 'Bilgisayarlı Görü',
+                engName: 'Computer Vision',
+                shortDesc: 'Görüntü ve videoları algılar',
+                colorTheme: {
+                    bg: 'bg-emerald-50/80',
+                    border: 'border-emerald-300',
+                    iconBg: 'bg-emerald-100',
+                    iconText: 'text-emerald-600',
+                    badge: 'bg-emerald-100 text-emerald-800',
+                    ring: 'ring-emerald-400',
+                    bar: 'bg-emerald-600'
+                },
+                // İkon: Mercek ve Odak Çerçevesi
+                iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                    <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.18"/>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                </svg>`
+            },
+            {
+                id: 'rob',
+                name: 'Robotik ve Otonom Sistemler',
+                engName: 'Robotics & Autonomy',
+                shortDesc: 'Fiziksel dünyada hareket eder',
+                colorTheme: {
+                    bg: 'bg-amber-50/80',
+                    border: 'border-amber-300',
+                    iconBg: 'bg-amber-100',
+                    iconText: 'text-amber-600',
+                    badge: 'bg-amber-100 text-amber-800',
+                    ring: 'ring-amber-400',
+                    bar: 'bg-amber-500'
+                },
+                // İkon: Akıllı Robot ve Sensör Dalgaları
+                iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="8" width="16" height="11" rx="3" fill="currentColor" fill-opacity="0.12"/>
+                    <circle cx="9" cy="13" r="1.5" fill="currentColor"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/>
+                    <path d="M12 8V5"/><circle cx="12" cy="4" r="1.2" fill="currentColor"/>
+                    <path d="M7.5 3.5a6.5 6.5 0 0 1 9 0"/>
+                </svg>`
+            },
+            {
+                id: 'gen',
+                name: 'Üretken Yapay Zeka',
+                engName: 'Generative AI',
+                shortDesc: 'Sıfırdan özgün içerik üretir',
+                colorTheme: {
+                    bg: 'bg-fuchsia-50/80',
+                    border: 'border-fuchsia-300',
+                    iconBg: 'bg-fuchsia-100',
+                    iconText: 'text-fuchsia-600',
+                    badge: 'bg-fuchsia-100 text-fuchsia-800',
+                    ring: 'ring-fuchsia-400',
+                    bar: 'bg-fuchsia-600'
+                },
+                // İkon: Sihirli Kıvılcım ve Tuval
+                iconSvg: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="14" height="14" rx="3" fill="currentColor" fill-opacity="0.12"/>
+                    <path d="M19 2v4M17 4h4"/>
+                    <path d="M10 9l1.2 2.8L14 13l-2.8 1.2L10 17l-1.2-2.8L6 13l2.8-1.2L10 9z" fill="currentColor" fill-opacity="0.25"/>
+                </svg>`
+            }
+        ];
+
+        const SCENARIO_POOL = [
+            // 1. Makine Öğrenmesi (3 Senaryo)
+            {
+                id: 'ml-1',
+                domainId: 'ml',
+                title: 'İzleme geçmişine göre film ve video önerisi',
+                hint: 'Geçmişte neleri beğendiğini ve izlediğini analiz edip tercih kalıplarını öğreniyor.',
+                explanation: 'Makine öğrenmesi, geçmiş izleme verilerindeki alışkanlıkları fark ederek sana en uygun yeni önerileri sunar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="15" rx="3" fill="currentColor" fill-opacity="0.12"/>
+                    <polygon points="10 8.5 16 11.5 10 14.5 10 8.5" fill="currentColor"/>
+                    <path d="M8 21h8"/>
+                </svg>`
+            },
+            {
+                id: 'ml-2',
+                domainId: 'ml',
+                title: 'E-posta kutusundaki spam (istenmeyen) mesaj filtresi',
+                hint: 'Binlerce istenmeyen mesaj örneğini inceleyerek zararlı e-postaları ayırt etme kurallarını kendi çıkarıyor.',
+                explanation: 'Makine öğrenmesi modelleri, geçmiş spam örneklerinden öğrenerek zararlı e-postaları gelen kutuna düşmeden otomatik ayırır.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="currentColor" fill-opacity="0.1"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                    <circle cx="18" cy="17" r="4" fill="#ef4444" stroke="white" stroke-width="1.5"/>
+                </svg>`
+            },
+            {
+                id: 'ml-3',
+                domainId: 'ml',
+                title: 'Geçmiş verilerle kendini güncelleyen hava durumu tahmini',
+                hint: 'Yıllar boyunca biriken sıcaklık, nem ve rüzgar verilerindeki istatistiksel ilişkileri analiz ediyor.',
+                explanation: 'Makine öğrenmesi, geçmiş meteorolojik verilerdeki örüntüleri inceleyerek gelecek hava durumu tahminlerini sürekli iyileştirir.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" fill="currentColor" fill-opacity="0.15"/>
+                    <path d="M12 13v5M9.5 15.5 12 18l2.5-2.5"/>
+                </svg>`
+            },
+
+            // 2. Doğal Dil İşleme (3 Senaryo)
+            {
+                id: 'nlp-1',
+                domainId: 'nlp',
+                title: 'Sesli asistanların konuşulanı anlayıp yanıtlaması',
+                hint: 'İnsanların günlük konuşma dilindeki kelimelerin anlamını ve ne istediğini çözümlüyor.',
+                explanation: 'Doğal dil işleme, insan konuşmasını metne ve anlama dönüştürerek sorulara doğru yanıtlar üretilmesini sağlar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" fill="currentColor" fill-opacity="0.18"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>`
+            },
+            {
+                id: 'nlp-2',
+                domainId: 'nlp',
+                title: 'Anlık metin ve konuşma çeviri uygulamaları',
+                hint: 'Bir dildeki cümle yapısını ve anlamını koruyarak başka bir dile aktarıyor.',
+                explanation: 'Doğal dil işleme, farklı diller arasındaki dilbilgisi ve anlam bağlarını analiz ederek hızlı çeviri yapar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>
+                    <path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+                </svg>`
+            },
+            {
+                id: 'nlp-3',
+                domainId: 'nlp',
+                title: 'Mesaj yazarken sonraki kelimeyi tahmin eden akıllı klavye',
+                hint: 'Yazdığın cümlenin bağlamını takip edip dil kurallarına en uygun kelimeyi öneriyor.',
+                explanation: 'Doğal dil işleme, cümle akışını ve kelime ilişkilerini analiz ederek yazacağın bir sonraki kelimeyi öngörür.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2.5" fill="currentColor" fill-opacity="0.12"/>
+                    <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+                </svg>`
+            },
+
+            // 3. Bilgisayarlı Görü (3 Senaryo)
+            {
+                id: 'cv-1',
+                domainId: 'cv',
+                title: 'Telefon kamerasının yüzleri tanıyıp otomatik netlemesi',
+                hint: 'Kamera lensinden gelen görüntü karelerindeki piksel desenlerinden insan yüzünü ayırt ediyor.',
+                explanation: 'Bilgisayarlı görü, kamera görüntüsündeki yüz hatlarını piksel düzeyinde algılayarak odağı otomatik ayarlar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+                    <circle cx="12" cy="10" r="3" fill="currentColor" fill-opacity="0.18"/>
+                    <path d="M7 17a5 5 0 0 1 10 0"/>
+                </svg>`
+            },
+            {
+                id: 'cv-2',
+                domainId: 'cv',
+                title: 'Sürücüsüz araçların trafik levhalarını ve şeritleri algılaması',
+                hint: 'Araç kameralarından gelen canlı yol görüntülerini okuyup işaretleri ve engelleri tanımlıyor.',
+                explanation: 'Bilgisayarlı görü, araç kameralarının yakaladığı görüntülerdeki levha, yaya ve şeritleri gerçek zamanlı anlamlandırır.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 22 12 12 22 2 12 12 2" fill="currentColor" fill-opacity="0.14"/>
+                    <path d="M12 8v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/>
+                </svg>`
+            },
+            {
+                id: 'cv-3',
+                domainId: 'cv',
+                title: 'Röntgen ve MR görüntülerindeki anormalliklerin tespiti',
+                hint: 'Tıbbi tarama görsellerini piksel piksel inceleyerek gözle zor fark edilen detayları yakalıyor.',
+                explanation: 'Bilgisayarlı görü, tıbbi görüntüleri analiz ederek doktorlara hastalıkların erken teşhisinde yardımcı olur.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="3" width="16" height="18" rx="2" fill="currentColor" fill-opacity="0.12"/>
+                    <path d="M9 8h6M12 8v8M9 12h6M9 16h6"/>
+                </svg>`
+            },
+
+            // 4. Robotik ve Otonom Sistemler (3 Senaryo)
+            {
+                id: 'rob-1',
+                domainId: 'rob',
+                title: 'Harita çıkararak evi temizleyen akıllı robot süpürgeler',
+                hint: 'Sensörleriyle odanın sınırlarını algılayıp fiziksel dünyada kendi başına hareket ediyor.',
+                explanation: 'Robotik ve otonom sistemler, sensör verileriyle mekanın haritasını çıkarıp fiziksel temizlik görevini yürütür.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="13" r="8" fill="currentColor" fill-opacity="0.15"/>
+                    <circle cx="12" cy="13" r="2.5" fill="currentColor"/>
+                    <path d="M8 3.5a7 7 0 0 1 8 0"/>
+                </svg>`
+            },
+            {
+                id: 'rob-2',
+                domainId: 'rob',
+                title: 'Fabrikalarda ürünleri hassas biçimde paketleyen robot kollar',
+                hint: 'Fiziksel nesnelerin konumunu algılayıp mekanik eklemleriyle tutarak kutulara yerleştiriyor.',
+                explanation: 'Robotik sistemler, üretim hatlarında sensörler yardımıyla nesneleri tutup hassas mekanik hareketlerle paketler.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 20h10"/><path d="M7 20v-5l5-5 4 3"/>
+                    <circle cx="12" cy="10" r="2" fill="currentColor"/>
+                    <path d="M16 11l3-1M16 15l3 1"/>
+                </svg>`
+            },
+            {
+                id: 'rob-3',
+                domainId: 'rob',
+                title: 'Büyük depolarda raflar arası otonom yük taşıyan robotlar',
+                hint: 'Engellere çarpmadan rota planlayıp fiziksel yükleri hedef noktalara kendi başına taşıyor.',
+                explanation: 'Otonom robotlar, depo içindeki engelleri algılayarak yükleri insan müdahalesi olmadan güvenli biçimde nakleder.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="4" width="14" height="6" rx="1.5" fill="currentColor" fill-opacity="0.18"/>
+                    <rect x="3" y="12" width="18" height="5" rx="2"/>
+                    <circle cx="7" cy="19" r="2" fill="currentColor"/><circle cx="17" cy="19" r="2" fill="currentColor"/>
+                </svg>`
+            },
+
+            // 5. Üretken Yapay Zeka (3 Senaryo)
+            {
+                id: 'gen-1',
+                domainId: 'gen',
+                title: 'Metin tarifinden sıfırdan özgün dijital resim üretme',
+                hint: 'Var olan görseller arasından seçim yapmak yerine, yazılan tarife göre yepyeni bir çizim oluşturuyor.',
+                explanation: 'Üretken yapay zeka, verilen metin komutlarından yola çıkarak daha önce var olmayan özgün görseller tasarlar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" fill-opacity="0.12"/>
+                    <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+                    <path d="m21 15-5-5L5 21"/>
+                </svg>`
+            },
+            {
+                id: 'gen-2',
+                domainId: 'gen',
+                title: 'Verilen anahtar kelimelerle özgün hikaye veya şiir yazma',
+                hint: 'Verilen fikirlerden yola çıkarak karakterler ve olaylar kurgulayıp tamamen yeni bir metin kaleme alıyor.',
+                explanation: 'Üretken yapay zeka, öğrendiği dil yapılarını kullanarak sıfırdan yaratıcı hikayeler, diyaloglar ve şiirler yazar.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity="0.15"/>
+                </svg>`
+            },
+            {
+                id: 'gen-3',
+                domainId: 'gen',
+                title: 'Basit bir melodiden yeni müzik altyapısı besteleme',
+                hint: 'Kısa bir ses fikrini geliştirerek yepyeni notalar, ritimler ve enstrüman eşlikleri üretiyor.',
+                explanation: 'Üretken yapay zeka, müzik kurallarını ve armoniyi kullanarak özgün melodiler ve yeni müzik altyapıları besteler.',
+                iconSvg: `<svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3" fill="currentColor" fill-opacity="0.2"/>
+                    <circle cx="18" cy="16" r="3" fill="currentColor" fill-opacity="0.2"/>
+                </svg>`
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. UYGULAMA DURUMU (STATE) VE OYUN MANTIĞI
+         * ============================================================================
+         */
+        const state = {
+            sessionCards: [],      // Her oturumda dengeli ve karıştırılmış 10 kart
+            currentIndex: 0,       // Aktif soru indeksi (0..9)
+            score: 0,              // Toplam puan
+            cardSelected: true,    // Kart dokunma ile eşleştirmeye hazır mı
+            // Her kart için kayıt: { solved: bool, attempts: number, hintUsed: bool, firstTryCorrect: bool }
+            progress: []
+        };
+
+        // DOM Referansları
+        const el = {
+            welcomeScreen: document.getElementById('welcome-screen'),
+            gameScreen: document.getElementById('game-screen'),
+            summaryScreen: document.getElementById('summary-screen'),
+            startBtn: document.getElementById('start-btn'),
+            restartBtn: document.getElementById('restart-btn'),
+            soundToggleBtn: document.getElementById('sound-toggle-btn'),
+            soundIconOn: document.getElementById('sound-icon-on'),
+            soundIconOff: document.getElementById('sound-icon-off'),
+            headerScoreBadge: document.getElementById('header-score-badge'),
+            scoreValue: document.getElementById('score-value'),
+            progressText: document.getElementById('progress-text'),
+            segmentedProgress: document.getElementById('segmented-progress'),
+            scenarioCard: document.getElementById('scenario-card'),
+            scenarioBadge: document.getElementById('scenario-badge'),
+            scenarioIconBox: document.getElementById('scenario-icon-box'),
+            scenarioTitle: document.getElementById('scenario-title'),
+            scenarioSubtext: document.getElementById('scenario-subtext'),
+            cardSelectionIndicator: document.getElementById('card-selection-indicator'),
+            attemptIndicator: document.getElementById('attempt-indicator'),
+            stationsGrid: document.getElementById('stations-grid'),
+            feedbackDefault: document.getElementById('feedback-default'),
+            feedbackHint: document.getElementById('feedback-hint'),
+            hintText: document.getElementById('hint-text'),
+            feedbackWrong: document.getElementById('feedback-wrong'),
+            wrongTitle: document.getElementById('wrong-title'),
+            wrongText: document.getElementById('wrong-text'),
+            feedbackCorrect: document.getElementById('feedback-correct'),
+            matchedDomainPill: document.getElementById('matched-domain-pill'),
+            explanationText: document.getElementById('explanation-text'),
+            prevBtn: document.getElementById('prev-btn'),
+            hintBtn: document.getElementById('hint-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            nextBtnLabel: document.getElementById('next-btn-label'),
+            finalAccuracy: document.getElementById('final-accuracy'),
+            finalScore: document.getElementById('final-score'),
+            summarySubtitle: document.getElementById('summary-subtitle'),
+            domainBreakdown: document.getElementById('domain-breakdown'),
+            touchGhost: document.getElementById('touch-drag-ghost'),
+            ghostIcon: document.getElementById('ghost-icon'),
+            ghostText: document.getElementById('ghost-text')
+        };
+
+        // Karşılama ekranındaki mini önizleme ikonlarını yerleştir
+        function initWelcomeIcons() {
+            AI_DOMAINS.forEach(domain => {
+                const target = document.getElementById(`preview-icon-${domain.id}`);
+                if (target) {
+                    target.innerHTML = domain.iconSvg.replace('w-7 h-7', 'w-5 h-5');
+                }
+            });
+        }
+
+        // Diziyi Fisher-Yates algoritması ile karıştır
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Her oturumda 5 alt alandan 2'şer kart seçerek toplam 10 dengeli & karışık senaryo oluştur
+        function buildSessionDeck() {
+            let selected = [];
+            AI_DOMAINS.forEach(domain => {
+                const domainCards = SCENARIO_POOL.filter(c => c.domainId === domain.id);
+                const picked = shuffleArray(domainCards).slice(0, 2);
+                selected.push(...picked);
+            });
+            return shuffleArray(selected);
+        }
+
+        // Yeni Oturum Başlat
+        function startNewSession() {
+            sound.playClick();
+            state.sessionCards = buildSessionDeck();
+            state.currentIndex = 0;
+            state.score = 0;
+            state.cardSelected = true;
+            state.progress = state.sessionCards.map(() => ({
+                solved: false,
+                attempts: 0,
+                hintUsed: false,
+                firstTryCorrect: false
+            }));
+
+            el.scoreValue.textContent = '0';
+            el.headerScoreBadge.classList.remove('hidden');
+            el.headerScoreBadge.classList.add('flex');
+
+            el.welcomeScreen.classList.add('hidden');
+            el.summaryScreen.classList.add('hidden');
+            el.gameScreen.classList.remove('hidden');
+
+            renderStations();
+            renderSegmentedProgress();
+            loadCard(0);
+        }
+
+        // 5 Alt Alan İstasyonunu Bento Grid Olarak Oluştur
+        function renderStations() {
+            el.stationsGrid.innerHTML = '';
+
+            AI_DOMAINS.forEach(domain => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.domainId = domain.id;
+                btn.className = `station-card group rounded-3xl p-4 sm:p-4 text-left flex sm:flex-col items-center sm:items-start justify-between gap-3 cursor-pointer relative overflow-hidden`;
+
+                btn.innerHTML = `
+                    <div class="flex sm:flex-col items-center sm:items-start gap-3 w-full">
+                        <div class="w-12 h-12 rounded-2xl ${domain.colorTheme.iconBg} ${domain.colorTheme.iconText} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 shadow-sm">
+                            ${domain.iconSvg}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">${domain.engName}</span>
+                                <span class="station-check hidden w-6 h-6 rounded-full bg-emerald-500 text-white items-center justify-center shadow-sm">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                </span>
+                            </div>
+                            <h3 class="font-display font-extrabold text-base sm:text-[15px] md:text-base text-slate-800 leading-snug mt-0.5">
+                                ${domain.name}
+                            </h3>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5 line-clamp-1">${domain.shortDesc}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Tıklama / Dokunma ile Eşleştirme
+                btn.addEventListener('click', () => handleStationSelect(domain.id));
+
+                // HTML5 Drag & Drop Hedef Olayları
+                btn.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!state.progress[state.currentIndex].solved) {
+                        btn.classList.add('drag-over');
+                    }
+                });
+
+                btn.addEventListener('dragleave', () => {
+                    btn.classList.remove('drag-over');
+                });
+
+                btn.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    btn.classList.remove('drag-over');
+                    handleStationSelect(domain.id);
+                });
+
+                el.stationsGrid.appendChild(btn);
+            });
+        }
+
+        // Üstteki 10 Segmentli İlerleme Çubuğunu Güncelle
+        function renderSegmentedProgress() {
+            el.segmentedProgress.innerHTML = '';
+            state.progress.forEach((item, idx) => {
+                const seg = document.createElement('div');
+                let colorClass = 'bg-slate-200/90';
+                if (item.solved) {
+                    colorClass = 'bg-emerald-500';
+                } else if (idx === state.currentIndex) {
+                    colorClass = 'bg-indigo-600 animate-pulse';
+                }
+                seg.className = `h-full rounded-full transition-all duration-300 ${colorClass}`;
+                el.segmentedProgress.appendChild(seg);
+            });
+            el.progressText.textContent = `${state.currentIndex + 1} / ${state.sessionCards.length}`;
+        }
+
+        // Dönüt Paneli Görünümünü Yönet
+        function showFeedbackMode(mode) {
+            el.feedbackDefault.classList.add('hidden');
+            el.feedbackHint.classList.add('hidden');
+            el.feedbackWrong.classList.add('hidden');
+            el.feedbackCorrect.classList.add('hidden');
+
+            if (mode === 'default') el.feedbackDefault.classList.remove('hidden');
+            if (mode === 'hint') el.feedbackHint.classList.remove('hidden');
+            if (mode === 'wrong') el.feedbackWrong.classList.remove('hidden');
+            if (mode === 'correct') el.feedbackCorrect.classList.remove('hidden');
+        }
+
+        // Belirli İndeksteki Senaryo Kartını Yükle
+        function loadCard(index) {
+            state.currentIndex = index;
+            const card = state.sessionCards[index];
+            const record = state.progress[index];
+            const domain = AI_DOMAINS.find(d => d.id === card.domainId);
+
+            // Animasyonu yeniden tetikle
+            el.scenarioCard.classList.remove('animate-pop-in', 'animate-shake');
+            void el.scenarioCard.offsetWidth;
+            el.scenarioCard.classList.add('animate-pop-in');
+
+            // Kart İçeriğini Doldur
+            el.scenarioIconBox.innerHTML = card.iconSvg;
+            el.scenarioTitle.textContent = card.title;
+
+            // İstasyon stillerini sıfırla
+            document.querySelectorAll('.station-card').forEach(st => {
+                st.classList.remove('matched-station', 'ring-4', 'ring-emerald-400/50', 'border-emerald-400', 'opacity-60');
+                const check = st.querySelector('.station-check');
+                if (check) {
+                    check.classList.add('hidden');
+                    check.classList.remove('flex');
+                }
+            });
+
+            if (record.solved) {
+                // Önceden çözülmüş soruya dönüldüyse durumu göster
+                state.cardSelected = false;
+                el.scenarioCard.classList.remove('selected-scenario');
+                el.scenarioCard.classList.add('solved-card');
+                el.scenarioCard.setAttribute('draggable', 'false');
+
+                el.scenarioBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold ${domain.colorTheme.badge}`;
+                el.scenarioBadge.innerHTML = `✓ Eşleştirildi: ${domain.name}`;
+                el.scenarioSubtext.textContent = 'Bu senaryoyu başarıyla tamamladın.';
+                el.cardSelectionIndicator.innerHTML = `<span class="text-emerald-600 font-extrabold">✓ Doğru istasyona yerleştirildi</span>`;
+
+                // Eşleşen istasyonu vurgula
+                const matchedBtn = document.querySelector(`.station-card[data-domain-id="${domain.id}"]`);
+                if (matchedBtn) {
+                    matchedBtn.classList.add('matched-station', 'border-emerald-400', 'ring-4', 'ring-emerald-400/40');
+                    const check = matchedBtn.querySelector('.station-check');
+                    if (check) {
+                        check.classList.remove('hidden');
+                        check.classList.add('flex');
+                    }
+                }
+
+                // "Neden Bu Alan?" bilgisini aç
+                el.matchedDomainPill.textContent = domain.name;
+                el.explanationText.textContent = card.explanation;
+                showFeedbackMode('correct');
+
+                el.hintBtn.disabled = true;
+                el.nextBtn.disabled = false;
+            } else {
+                // Henüz çözülmemiş aktif soru
+                state.cardSelected = true;
+                el.scenarioCard.classList.add('selected-scenario');
+                el.scenarioCard.classList.remove('solved-card');
+                el.scenarioCard.setAttribute('draggable', 'true');
+
+                el.scenarioBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700';
+                el.scenarioBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span> Günlük Hayat Örneği`;
+                el.scenarioSubtext.textContent = 'Bu teknoloji hangi yapay zeka alt alanının bir uygulamasıdır?';
+                el.cardSelectionIndicator.innerHTML = `
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Kart seçili — Aşağıdan uygun istasyona dokunabilirsin
+                `;
+
+                if (record.hintUsed) {
+                    el.hintText.textContent = card.hint;
+                    showFeedbackMode('hint');
+                    el.hintBtn.disabled = true;
+                } else {
+                    showFeedbackMode('default');
+                    el.hintBtn.disabled = false;
+                }
+
+                el.nextBtn.disabled = true;
+            }
+
+            el.attemptIndicator.textContent = record.attempts > 0 ? `Deneme: ${record.attempts}` : '';
+            el.prevBtn.disabled = (index === 0);
+            el.nextBtnLabel.textContent = (index === state.sessionCards.length - 1) ? 'Sonuçları Gör 🏆' : 'Sonraki Senaryo →';
+
+            renderSegmentedProgress();
+        }
+
+        // İstasyona Dokunma / Bırakma İşlemi
+        function handleStationSelect(selectedDomainId) {
+            const card = state.sessionCards[state.currentIndex];
+            const record = state.progress[state.currentIndex];
+
+            if (record.solved) return;
+
+            record.attempts += 1;
+            el.attemptIndicator.textContent = `Deneme: ${record.attempts}`;
+
+            if (selectedDomainId === card.domainId) {
+                // DOĞRU EŞLEŞME!
+                sound.playSuccess();
+                record.solved = true;
+
+                if (record.attempts === 1) {
+                    record.firstTryCorrect = true;
+                }
+
+                // Puan hesapla (İlk deneme: 100 puan, ipucu kullanıldıysa -15, ek deneme -20, min 40 puan)
+                let earned = 100 - ((record.attempts - 1) * 20) - (record.hintUsed ? 15 : 0);
+                earned = Math.max(40, earned);
+                state.score += earned;
+                el.scoreValue.textContent = state.score;
+
+                loadCard(state.currentIndex);
+            } else {
+                // YANLIŞ EŞLEŞME!
+                sound.playError();
+                const chosenDomain = AI_DOMAINS.find(d => d.id === selectedDomainId);
+
+                // Kartı yumuşakça titret
+                el.scenarioCard.classList.remove('animate-shake', 'animate-pop-in');
+                void el.scenarioCard.offsetWidth;
+                el.scenarioCard.classList.add('animate-shake');
+
+                // Tıklanan yanlış istasyona kısa kırmızı vurgu
+                const wrongBtn = document.querySelector(`.station-card[data-domain-id="${selectedDomainId}"]`);
+                if (wrongBtn) {
+                    wrongBtn.classList.add('border-rose-400', 'bg-rose-50/90');
+                    setTimeout(() => {
+                        wrongBtn.classList.remove('border-rose-400', 'bg-rose-50/90');
+                    }, 550);
+                }
+
+                el.wrongTitle.textContent = `"${chosenDomain.name}" değil!`;
+                el.wrongText.textContent = `Bu istasyon genellikle "${chosenDomain.shortDesc.toLowerCase()}" görevleriyle ilgilenir. Senaryodaki temel eyleme odaklanıp tekrar dene!`;
+                showFeedbackMode('wrong');
+            }
+        }
+
+        // İpucu Açma
+        function handleShowHint() {
+            const card = state.sessionCards[state.currentIndex];
+            const record = state.progress[state.currentIndex];
+            if (record.solved) return;
+
+            sound.playHint();
+            record.hintUsed = true;
+            el.hintText.textContent = card.hint;
+            showFeedbackMode('hint');
+            el.hintBtn.disabled = true;
+        }
+
+        // Final Özet Ekranını Göster
+        function showFinalSummary() {
+            sound.playFanfare();
+            el.gameScreen.classList.add('hidden');
+            el.summaryScreen.classList.remove('hidden');
+
+            const total = state.sessionCards.length;
+            const firstTryCount = state.progress.filter(p => p.firstTryCorrect).length;
+            const accuracy = Math.round((firstTryCount / total) * 100);
+
+            el.finalAccuracy.textContent = `%${accuracy}`;
+            el.finalScore.textContent = state.score;
+
+            if (accuracy >= 80) {
+                el.summarySubtitle.textContent = 'Muhteşem bir performans! Yapay zeka alt alanlarında gerçek bir laboratuvar uzmanısın.';
+            } else if (accuracy >= 50) {
+                el.summarySubtitle.textContent = 'Çok iyi iş çıkardın! Yapay zekanın günlük hayattaki kullanım alanlarını başarıyla kavradın.';
+            } else {
+                el.summarySubtitle.textContent = 'Tüm senaryoları tamamladın! Tekrar oynayarak ilk deneme başarını daha da yükseltebilirsin.';
+            }
+
+            // Alt Alan Bazlı Performans Çubukları
+            el.domainBreakdown.innerHTML = '';
+            AI_DOMAINS.forEach(domain => {
+                // Bu alt alana ait oturumdaki soruların indekslerini bul
+                const indices = state.sessionCards
+                    .map((c, idx) => c.domainId === domain.id ? idx : -1)
+                    .filter(idx => idx !== -1);
+
+                const domainFirstTry = indices.filter(idx => state.progress[idx].firstTryCorrect).length;
+                const domainTotal = indices.length;
+                const ratio = domainTotal > 0 ? Math.round((domainFirstTry / domainTotal) * 100) : 0;
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3';
+                row.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl ${domain.colorTheme.iconBg} ${domain.colorTheme.iconText} flex items-center justify-center shrink-0">
+                        ${domain.iconSvg.replace('w-7 h-7', 'w-4 h-4')}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                            <span class="truncate">${domain.name}</span>
+                            <span class="text-slate-500 ml-2">${domainFirstTry}/${domainTotal} ilk deneme</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${domain.colorTheme.bar} rounded-full transition-all duration-700" style="width: ${Math.max(12, ratio)}%"></div>
+                        </div>
+                    </div>
+                `;
+                el.domainBreakdown.appendChild(row);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 4. SÜRÜKLE-BIRAK (FARE + DOKUNMATİK EKRAN / AKILLI TAHTA DESTEĞİ)
+         * ============================================================================
+         */
+        function setupDragAndTouch() {
+            // Masaüstü HTML5 Drag
+            el.scenarioCard.addEventListener('dragstart', (e) => {
+                if (state.progress[state.currentIndex]?.solved) {
+                    e.preventDefault();
+                    return;
+                }
+                sound.playClick();
+                e.dataTransfer.setData('text/plain', state.sessionCards[state.currentIndex].id);
+                el.scenarioCard.classList.add('opacity-75');
+            });
+
+            el.scenarioCard.addEventListener('dragend', () => {
+                el.scenarioCard.classList.remove('opacity-75');
+                document.querySelectorAll('.station-card').forEach(st => st.classList.remove('drag-over'));
+            });
+
+            // Karta tıklanınca seçili vurgusunu tazele ve ses çal
+            el.scenarioCard.addEventListener('click', () => {
+                if (state.progress[state.currentIndex]?.solved) return;
+                sound.playClick();
+                state.cardSelected = true;
+                el.scenarioCard.classList.add('selected-scenario');
+            });
+
+            // Dokunmatik Ekran & Tablet Sürükleme Desteği
+            let isTouchDragging = false;
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            el.scenarioCard.addEventListener('touchstart', (e) => {
+                if (state.progress[state.currentIndex]?.solved) return;
+                const touch = e.touches[0];
+                touchStartX = touch.clientX;
+                touchStartY = touch.clientY;
+                isTouchDragging = false;
+            }, { passive: true });
+
+            el.scenarioCard.addEventListener('touchmove', (e) => {
+                if (state.progress[state.currentIndex]?.solved) return;
+                const touch = e.touches[0];
+                const dx = Math.abs(touch.clientX - touchStartX);
+                const dy = Math.abs(touch.clientY - touchStartY);
+
+                if (!isTouchDragging && (dx > 12 || dy > 12)) {
+                    isTouchDragging = true;
+                    const card = state.sessionCards[state.currentIndex];
+                    el.ghostIcon.innerHTML = card.iconSvg.replace('w-10 h-10', 'w-6 h-6');
+                    el.ghostText.textContent = card.title;
+                    el.touchGhost.classList.remove('hidden');
+                }
+
+                if (isTouchDragging) {
+                    e.preventDefault();
+                    el.touchGhost.style.left = `${touch.clientX}px`;
+                    el.touchGhost.style.top = `${touch.clientY}px`;
+
+                    // Altındaki istasyonu vurgula
+                    document.querySelectorAll('.station-card').forEach(st => {
+                        const rect = st.getBoundingClientRect();
+                        const inside = touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                                       touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+                        st.classList.toggle('drag-over', inside);
+                    });
+                }
+            }, { passive: false });
+
+            el.scenarioCard.addEventListener('touchend', (e) => {
+                if (!isTouchDragging) return;
+                isTouchDragging = false;
+                el.touchGhost.classList.add('hidden');
+
+                const touch = e.changedTouches[0];
+                let droppedDomainId = null;
+
+                document.querySelectorAll('.station-card').forEach(st => {
+                    st.classList.remove('drag-over');
+                    const rect = st.getBoundingClientRect();
+                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                        droppedDomainId = st.dataset.domainId;
+                    }
+                });
+
+                if (droppedDomainId) {
+                    handleStationSelect(droppedDomainId);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 5. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+         * ============================================================================
+         */
+        el.startBtn.addEventListener('click', startNewSession);
+        el.restartBtn.addEventListener('click', startNewSession);
+
+        el.soundToggleBtn.addEventListener('click', () => {
+            const isOn = sound.toggle();
+            el.soundIconOn.classList.toggle('hidden', !isOn);
+            el.soundIconOn.classList.toggle('flex', isOn);
+            el.soundIconOff.classList.toggle('hidden', isOn);
+            el.soundIconOff.classList.toggle('flex', !isOn);
+        });
+
+        el.prevBtn.addEventListener('click', () => {
+            if (state.currentIndex > 0) {
+                sound.playClick();
+                loadCard(state.currentIndex - 1);
+            }
+        });
+
+        el.hintBtn.addEventListener('click', handleShowHint);
+
+        el.nextBtn.addEventListener('click', () => {
+            if (!state.progress[state.currentIndex].solved) return;
+            sound.playClick();
+
+            if (state.currentIndex < state.sessionCards.length - 1) {
+                loadCard(state.currentIndex + 1);
+            } else {
+                showFinalSummary();
+            }
+        });
+
+        // Başlangıç kurulumu
+        initWelcomeIcons();
+        setupDragAndTouch();
+    </script>
+</body>
+</html>
